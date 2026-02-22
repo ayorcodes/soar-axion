@@ -1,0 +1,506 @@
+paths:
+  /api/student/createStudent:
+    post:
+      tags:
+        - Students
+      summary: Create a new student
+      description: Create a new student (School Admin only, own school)
+      operationId: createStudent
+      security:
+        - tokenHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - schoolId
+                - studentNumber
+                - firstName
+                - lastName
+                - dateOfBirth
+              properties:
+                schoolId:
+                  type: string
+                  example: school123
+                studentNumber:
+                  type: string
+                  example: STU-2024-001
+                firstName:
+                  type: string
+                  example: John
+                lastName:
+                  type: string
+                  example: Doe
+                dateOfBirth:
+                  type: string
+                  format: date
+                  example: '2010-05-15'
+                gender:
+                  type: string
+                  enum: [male, female, other]
+                  example: male
+                address:
+                  type: string
+                  example: 123 Main St
+                phone:
+                  type: string
+                  example: +1234567890
+                email:
+                  type: string
+                  format: email
+                  example: john.doe@example.com
+                guardianName:
+                  type: string
+                  example: Jane Doe
+                guardianPhone:
+                  type: string
+                  example: +1234567891
+                guardianEmail:
+                  type: string
+                  format: email
+                  example: jane.doe@example.com
+      responses:
+        '200':
+          description: Student created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Student'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /api/student/getStudent:
+    get:
+      tags:
+        - Students
+      summary: Get student by ID
+      description: Retrieve student information
+      operationId: getStudent
+      security:
+        - tokenHeader: []
+      parameters:
+        - name: studentId
+          in: query
+          required: true
+          schema:
+            type: string
+          example: student123
+      responses:
+        '200':
+          description: Student retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Student'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/student/listStudents:
+    get:
+      tags:
+        - Students
+      summary: List students
+      description: Get paginated list of students (School Admin, own school only)
+      operationId: listStudents
+      security:
+        - tokenHeader: []
+      parameters:
+        - name: schoolId
+          in: query
+          schema:
+            type: string
+          example: school123
+        - name: classroomId
+          in: query
+          schema:
+            type: string
+          example: class123
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+            maximum: 100
+          example: 10
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+          example: 0
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [active, inactive, transferred, graduated]
+          example: active
+      responses:
+        '200':
+          description: Students retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      students:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Student'
+                      total:
+                        type: integer
+                        example: 150
+                      limit:
+                        type: integer
+                        example: 50
+                      offset:
+                        type: integer
+                        example: 0
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /api/student/enrollStudent:
+    post:
+      tags:
+        - Students
+      summary: Enroll student to classroom
+      description: Enroll a student to a classroom
+      operationId: enrollStudent
+      security:
+        - tokenHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - studentId
+                - classroomId
+              properties:
+                studentId:
+                  type: string
+                  example: student123
+                classroomId:
+                  type: string
+                  example: class123
+      responses:
+        '200':
+          description: Student enrolled successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                        example: Student enrolled successfully
+                      student:
+                        $ref: '#/components/schemas/Student'
+                      classroom:
+                        type: object
+                        properties:
+                          id:
+                            type: string
+                          name:
+                            type: string
+                          currentEnrollment:
+                            type: integer
+                          capacity:
+                            type: integer
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/student/transferStudent:
+    post:
+      tags:
+        - Students
+      summary: Transfer student between schools/classrooms
+      description: Transfer a student to a different school or classroom
+      operationId: transferStudent
+      security:
+        - tokenHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - studentId
+              properties:
+                studentId:
+                  type: string
+                  example: student123
+                toSchoolId:
+                  type: string
+                  example: school456
+                toClassroomId:
+                  type: string
+                  example: class789
+                reason:
+                  type: string
+                  example: Family relocation
+      responses:
+        '200':
+          description: Student transferred successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                        example: Student transferred successfully
+                      student:
+                        $ref: '#/components/schemas/Student'
+                      transfer:
+                        type: object
+                        properties:
+                          fromSchool:
+                            type: string
+                          toSchool:
+                            type: string
+                          fromClassroom:
+                            type: string
+                          toClassroom:
+                            type: string
+                          date:
+                            type: string
+                            format: date-time
+                          reason:
+                            type: string
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/student/getStudentHistory:
+    get:
+      tags:
+        - Students
+      summary: Get student transfer history
+      description: Retrieve transfer history for a student
+      operationId: getStudentHistory
+      security:
+        - tokenHeader: []
+      parameters:
+        - name: studentId
+          in: query
+          required: true
+          schema:
+            type: string
+          example: student123
+      responses:
+        '200':
+          description: Transfer history retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      studentId:
+                        type: string
+                      studentNumber:
+                        type: string
+                      firstName:
+                        type: string
+                      lastName:
+                        type: string
+                      currentSchool:
+                        type: string
+                      currentClassroom:
+                        type: string
+                      status:
+                        type: string
+                      transferHistory:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            fromSchool:
+                              type: string
+                            toSchool:
+                              type: string
+                            fromClassroom:
+                              type: string
+                            toClassroom:
+                              type: string
+                            date:
+                              type: string
+                              format: date-time
+                            reason:
+                              type: string
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/student/updateStudent:
+    post:
+      tags:
+        - Students
+      summary: Update student information
+      description: Update student details
+      operationId: updateStudent
+      security:
+        - tokenHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - studentId
+              properties:
+                studentId:
+                  type: string
+                  example: student123
+                firstName:
+                  type: string
+                lastName:
+                  type: string
+                dateOfBirth:
+                  type: string
+                  format: date
+                gender:
+                  type: string
+                  enum: [male, female, other]
+                address:
+                  type: string
+                phone:
+                  type: string
+                email:
+                  type: string
+                  format: email
+                guardianName:
+                  type: string
+                guardianPhone:
+                  type: string
+                guardianEmail:
+                  type: string
+                  format: email
+                status:
+                  type: string
+                  enum: [active, inactive, transferred, graduated]
+      responses:
+        '200':
+          description: Student updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Student'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/student/deleteStudent:
+    post:
+      tags:
+        - Students
+      summary: Delete a student
+      description: Delete a student record
+      operationId: deleteStudent
+      security:
+        - tokenHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - studentId
+              properties:
+                studentId:
+                  type: string
+                  example: student123
+      responses:
+        '200':
+          description: Student deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                        example: Student deleted successfully
+                      id:
+                        type: string
+                        example: student123
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'

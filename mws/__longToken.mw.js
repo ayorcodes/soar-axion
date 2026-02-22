@@ -15,6 +15,15 @@ module.exports = ({ meta, config, managers }) =>{
             console.log('failed to decode-2')
             return managers.responseDispatcher.dispatch(res, {ok: false, code:401, errors: 'unauthorized'});
         }
-        next(decoded);
+        
+        // Ensure decoded token has all expected fields
+        const tokenData = {
+            userId: decoded.userId,
+            userKey: decoded.userKey,
+            role: decoded.role,
+            schoolId: decoded.schoolId || null
+        };
+        
+        next(tokenData);
     }
 }

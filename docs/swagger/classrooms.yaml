@@ -1,0 +1,340 @@
+paths:
+  /api/classroom/createClassroom:
+    post:
+      tags:
+        - Classrooms
+      summary: Create a new classroom
+      description: Create a new classroom (School Admin only, own school)
+      operationId: createClassroom
+      security:
+        - tokenHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - schoolId
+                - name
+                - capacity
+              properties:
+                schoolId:
+                  type: string
+                  example: school123
+                name:
+                  type: string
+                  example: Mathematics 101
+                grade:
+                  type: string
+                  example: Grade 10
+                capacity:
+                  type: integer
+                  minimum: 1
+                  maximum: 1000
+                  example: 30
+                roomNumber:
+                  type: string
+                  example: A-101
+                resources:
+                  type: object
+                  properties:
+                    desks:
+                      type: integer
+                      example: 30
+                    chairs:
+                      type: integer
+                      example: 30
+                    projectors:
+                      type: integer
+                      example: 1
+                    computers:
+                      type: integer
+                      example: 0
+      responses:
+        '200':
+          description: Classroom created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Classroom'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/classroom/getClassroom:
+    get:
+      tags:
+        - Classrooms
+      summary: Get classroom by ID
+      description: Retrieve classroom information
+      operationId: getClassroom
+      security:
+        - tokenHeader: []
+      parameters:
+        - name: classroomId
+          in: query
+          required: true
+          schema:
+            type: string
+          example: class123
+      responses:
+        '200':
+          description: Classroom retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Classroom'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/classroom/listClassrooms:
+    get:
+      tags:
+        - Classrooms
+      summary: List classrooms
+      description: Get paginated list of classrooms (School Admin, own school only)
+      operationId: listClassrooms
+      security:
+        - tokenHeader: []
+      parameters:
+        - name: schoolId
+          in: query
+          schema:
+            type: string
+          example: school123
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+            maximum: 100
+          example: 10
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+          example: 0
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [active, inactive, maintenance]
+        - name: grade
+          in: query
+          schema:
+            type: string
+          example: Grade 10
+      responses:
+        '200':
+          description: Classrooms retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      classrooms:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Classroom'
+                      total:
+                        type: integer
+                        example: 25
+                      limit:
+                        type: integer
+                        example: 10
+                      offset:
+                        type: integer
+                        example: 0
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /api/classroom/getClassroomCapacity:
+    get:
+      tags:
+        - Classrooms
+      summary: Get classroom capacity information
+      description: Get detailed capacity information for a classroom
+      operationId: getClassroomCapacity
+      security:
+        - tokenHeader: []
+      parameters:
+        - name: classroomId
+          in: query
+          required: true
+          schema:
+            type: string
+          example: class123
+      responses:
+        '200':
+          description: Capacity information retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      classroomId:
+                        type: string
+                        example: class123
+                      name:
+                        type: string
+                        example: Mathematics 101
+                      capacity:
+                        type: integer
+                        example: 30
+                      currentEnrollment:
+                        type: integer
+                        example: 15
+                      availableSpots:
+                        type: integer
+                        example: 15
+                      isFull:
+                        type: boolean
+                        example: false
+                      utilizationPercent:
+                        type: number
+                        example: 50
+                      status:
+                        type: string
+                        example: active
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/classroom/updateClassroom:
+    post:
+      tags:
+        - Classrooms
+      summary: Update classroom information
+      description: Update classroom details (School Admin, own school only)
+      operationId: updateClassroom
+      security:
+        - tokenHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - classroomId
+              properties:
+                classroomId:
+                  type: string
+                  example: class123
+                name:
+                  type: string
+                grade:
+                  type: string
+                capacity:
+                  type: integer
+                  minimum: 1
+                roomNumber:
+                  type: string
+                resources:
+                  type: object
+                status:
+                  type: string
+                  enum: [active, inactive, maintenance]
+      responses:
+        '200':
+          description: Classroom updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Classroom'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/classroom/deleteClassroom:
+    post:
+      tags:
+        - Classrooms
+      summary: Delete a classroom
+      description: Delete a classroom (School Admin, own school only)
+      operationId: deleteClassroom
+      security:
+        - tokenHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - classroomId
+              properties:
+                classroomId:
+                  type: string
+                  example: class123
+      responses:
+        '200':
+          description: Classroom deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                        example: Classroom deleted successfully
+                      id:
+                        type: string
+                        example: class123
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'

@@ -1,0 +1,135 @@
+paths:
+  /api/user/createUser:
+    post:
+      tags:
+        - Users
+      summary: Create a new user
+      description: Create a new user/admin account (Superadmin only)
+      operationId: createUser
+      security:
+        - tokenHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - username
+                - email
+                - password
+                - role
+              properties:
+                username:
+                  type: string
+                  example: newadmin
+                email:
+                  type: string
+                  format: email
+                  example: admin@school.com
+                password:
+                  type: string
+                  format: password
+                  example: securepassword123
+                role:
+                  type: string
+                  enum: [superadmin, school_admin]
+                  example: school_admin
+                schoolId:
+                  type: string
+                  nullable: true
+                  example: school123
+                  description: Required if role is school_admin
+      responses:
+        '200':
+          description: User created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      user:
+                        $ref: '#/components/schemas/User'
+                      longToken:
+                        type: string
+                        example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /api/user/getProfile:
+    get:
+      tags:
+        - Users
+      summary: Get user profile
+      description: Get authenticated user's profile information
+      operationId: getProfile
+      security:
+        - tokenHeader: []
+      responses:
+        '200':
+          description: Profile retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/user/updateProfile:
+    post:
+      tags:
+        - Users
+      summary: Update user profile
+      description: Update authenticated user's profile information
+      operationId: updateProfile
+      security:
+        - tokenHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                  example: updatedusername
+                email:
+                  type: string
+                  format: email
+                  example: newemail@school.com
+      responses:
+        '200':
+          description: Profile updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'

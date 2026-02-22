@@ -212,6 +212,17 @@ module.exports = ({ prefix, url}) => {
                 /** redis returned string 'null' when the key is not found */
                 return result;
             },
+
+            incr: async ({ key }) => {
+                keyCheck(key);
+                let result = 0;
+                try {
+                    result = await redisClient.incr(key);
+                } catch (err) {
+                    console.log(`failed to increment key ${key}`);
+                }
+                return result;
+            },
     
         },
         set: {

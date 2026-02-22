@@ -2,6 +2,16 @@ const config                = require('./config/index.config.js');
 const Cortex                = require('ion-cortex');
 const ManagersLoader        = require('./loaders/ManagersLoader.js');
 
+// Handle IPC channel errors gracefully (from ion-streamer/ion-cortex)
+// These errors are harmless and occur during shutdown when child processes close
+process.on('error', (err) => {
+    if (err.code === 'ERR_IPC_CHANNEL_CLOSED') {
+        // Suppress IPC channel closed errors - these are harmless during shutdown
+        return;
+    }
+    console.error('Process error:', err);
+});
+
 const mongoDB = config.dotEnv.MONGO_URI? require('./connect/mongo')({
     uri: config.dotEnv.MONGO_URI
 }):null;

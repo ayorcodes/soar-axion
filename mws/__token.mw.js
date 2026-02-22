@@ -16,6 +16,16 @@ module.exports = ({ meta, config, managers }) =>{
             return managers.responseDispatcher.dispatch(res, {ok: false, code:401, errors: 'unauthorized'});
         }
     
-        next(decoded);
+        // Ensure decoded token has all expected fields
+        const tokenData = {
+            userId: decoded.userId,
+            userKey: decoded.userKey,
+            sessionId: decoded.sessionId,
+            deviceId: decoded.deviceId,
+            role: decoded.role,
+            schoolId: decoded.schoolId || null
+        };
+    
+        next(tokenData);
     }
 }

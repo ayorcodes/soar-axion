@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Axion API Tester</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <h1>Axion API Tester</h1>
+      <div class="auth-status" id="authStatus">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusText">Not logged in</span>
+        <button type="button" class="btn btn-sm" id="logoutBtn" style="display:none">Logout</button>
+      </div>
+    </header>
+
+    <main class="main">
+      <nav class="tabs" id="tabs">
+        <button type="button" class="tab active" data-tab="auth">Auth</button>
+        <button type="button" class="tab" data-tab="schools">Schools</button>
+        <button type="button" class="tab" data-tab="classrooms">Classrooms</button>
+        <button type="button" class="tab" data-tab="students">Students</button>
+        <button type="button" class="tab" data-tab="users">Users</button>
+      </nav>
+
+      <section class="panel active" id="panel-auth">
+        <h2>Login</h2>
+        <form id="loginForm" class="form">
+          <label>Username or Email <input type="text" name="usernameOrEmail" placeholder="admin" required></label>
+          <label>Password <input type="password" name="password" placeholder="••••••••" required></label>
+          <button type="submit" class="btn btn-primary">Login</button>
+        </form>
+      </section>
+
+      <section class="panel" id="panel-schools">
+        <h2>Schools</h2>
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="listSchoolsBtn">List Schools</button>
+          <button type="button" class="btn" id="getSchoolBtn">Get School</button>
+        </div>
+        <form id="createSchoolForm" class="form card">
+          <h3>Create School</h3>
+          <label>Name <input type="text" name="name" placeholder="Springfield High" required></label>
+          <label>Email <input type="email" name="email" placeholder="info@school.edu" required></label>
+          <label>Address <input type="text" name="address" placeholder="123 Main St"></label>
+          <label>Phone <input type="text" name="phone" placeholder="+1234567890"></label>
+          <label>School ID (for Get/Update/Delete) <input type="text" name="schoolId" placeholder="id or _id"></label>
+          <div class="row">
+            <button type="submit" class="btn btn-primary">Create School</button>
+          </div>
+        </form>
+        <form id="updateSchoolForm" class="form card">
+          <h3>Update School</h3>
+          <label>School ID <input type="text" name="schoolId" placeholder="required" required></label>
+          <label>Name <input type="text" name="name" placeholder="New name"></label>
+          <label>Email <input type="email" name="email" placeholder="New email"></label>
+          <label>Address <input type="text" name="address" placeholder="New address"></label>
+          <label>Phone <input type="text" name="phone" placeholder="New phone"></label>
+          <label>Status <select name="status"><option value="">—</option><option value="active">active</option><option value="inactive">inactive</option><option value="suspended">suspended</option></select></label>
+          <div class="row">
+            <button type="submit" class="btn btn-primary">Update School</button>
+          </div>
+        </form>
+        <div class="form card">
+          <h3>Delete School</h3>
+          <p class="meta">Use School ID from the form above, then click Delete.</p>
+          <button type="button" class="btn" id="deleteSchoolBtn">Delete School</button>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-classrooms">
+        <h2>Classrooms</h2>
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="listClassroomsBtn">List Classrooms</button>
+          <button type="button" class="btn" id="getClassroomBtn">Get Classroom</button>
+          <button type="button" class="btn" id="getClassroomCapacityBtn">Get Capacity</button>
+        </div>
+        <form id="createClassroomForm" class="form card">
+          <h3>Create Classroom</h3>
+          <label>School ID <input type="text" name="schoolId" placeholder="school id" required></label>
+          <label>Name <input type="text" name="name" placeholder="Grade 10-A" required></label>
+          <label>Grade <input type="text" name="grade" placeholder="10"></label>
+          <label>Capacity <input type="number" name="capacity" value="30" min="1"></label>
+          <label>Room Number <input type="text" name="roomNumber" placeholder="101"></label>
+          <label>Classroom ID (for Get/Update/Delete/Capacity) <input type="text" name="classroomId" placeholder="classroom id"></label>
+          <div class="row">
+            <button type="submit" class="btn btn-primary">Create Classroom</button>
+          </div>
+        </form>
+        <form id="updateClassroomForm" class="form card">
+          <h3>Update Classroom</h3>
+          <label>Classroom ID <input type="text" name="classroomId" required></label>
+          <label>Name <input type="text" name="name" placeholder="New name"></label>
+          <label>Grade <input type="text" name="grade" placeholder="New grade"></label>
+          <label>Capacity <input type="number" name="capacity" min="1" placeholder="New capacity"></label>
+          <label>Room Number <input type="text" name="roomNumber" placeholder="New room"></label>
+          <label>Status <select name="status"><option value="">—</option><option value="active">active</option><option value="inactive">inactive</option><option value="maintenance">maintenance</option></select></label>
+          <div class="row">
+            <button type="submit" class="btn btn-primary">Update Classroom</button>
+          </div>
+        </form>
+        <div class="form card">
+          <h3>Delete Classroom</h3>
+          <p class="meta">Enter Classroom ID above, then click Delete.</p>
+          <button type="button" class="btn" id="deleteClassroomBtn">Delete Classroom</button>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-students">
+        <h2>Students</h2>
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="listStudentsBtn">List Students</button>
+          <button type="button" class="btn" id="getStudentBtn">Get Student</button>
+          <button type="button" class="btn" id="getStudentHistoryBtn">Get History</button>
+        </div>
+        <form id="createStudentForm" class="form card">
+          <h3>Create Student</h3>
+          <label>School ID <input type="text" name="schoolId" required></label>
+          <label>Student Number <input type="text" name="studentNumber" placeholder="STU-001" required></label>
+          <label>First Name <input type="text" name="firstName" required></label>
+          <label>Last Name <input type="text" name="lastName" required></label>
+          <label>Date of Birth <input type="date" name="dateOfBirth" required></label>
+          <label>Student ID (for Get/Update/Delete/Enroll/Transfer/History) <input type="text" name="studentId" placeholder="student id"></label>
+          <div class="row">
+            <button type="submit" class="btn btn-primary">Create Student</button>
+          </div>
+        </form>
+        <form id="updateStudentForm" class="form card">
+          <h3>Update Student</h3>
+          <label>Student ID <input type="text" name="studentId" required></label>
+          <label>First Name <input type="text" name="firstName" placeholder="New first name"></label>
+          <label>Last Name <input type="text" name="lastName" placeholder="New last name"></label>
+          <label>Date of Birth <input type="date" name="dateOfBirth"></label>
+          <label>Status <select name="status"><option value="">—</option><option value="active">active</option><option value="inactive">inactive</option><option value="transferred">transferred</option><option value="graduated">graduated</option></select></label>
+          <div class="row">
+            <button type="submit" class="btn btn-primary">Update Student</button>
+          </div>
+        </form>
+        <form id="enrollStudentForm" class="form card">
+          <h3>Enroll Student</h3>
+          <label>Student ID <input type="text" name="studentId" required></label>
+          <label>Classroom ID <input type="text" name="classroomId" required></label>
+          <div class="row">
+            <button type="submit" class="btn btn-primary">Enroll</button>
+          </div>
+        </form>
+        <form id="transferStudentForm" class="form card">
+          <h3>Transfer Student</h3>
+          <label>Student ID <input type="text" name="studentId" required></label>
+          <label>To School ID <input type="text" name="toSchoolId" placeholder="optional, same school if empty"></label>
+          <label>To Classroom ID <input type="text" name="toClassroomId" placeholder="optional"></label>
+          <label>Reason <input type="text" name="reason" placeholder="optional"></label>
+          <div class="row">
+            <button type="submit" class="btn btn-primary">Transfer</button>
+          </div>
+        </form>
+        <div class="form card">
+          <h3>Delete Student</h3>
+          <p class="meta">Enter Student ID above, then click Delete.</p>
+          <button type="button" class="btn" id="deleteStudentBtn">Delete Student</button>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-users">
+        <h2>Users</h2>
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="getProfileBtn">Get Profile</button>
+        </div>
+        <form id="createUserForm" class="form card">
+          <h3>Create User (Superadmin only)</h3>
+          <label>Username <input type="text" name="username" required></label>
+          <label>Email <input type="email" name="email" required></label>
+          <label>Password <input type="password" name="password" required></label>
+          <label>Role <select name="role"><option value="school_admin">school_admin</option><option value="superadmin">superadmin</option></select></label>
+          <label>School ID <input type="text" name="schoolId" placeholder="for school_admin"></label>
+          <div class="row">
+            <button type="submit" class="btn btn-primary">Create User</button>
+          </div>
+        </form>
+        <form id="updateProfileForm" class="form card">
+          <h3>Update Profile</h3>
+          <label>Username <input type="text" name="username" placeholder="New username"></label>
+          <label>Email <input type="email" name="email" placeholder="New email"></label>
+          <div class="row">
+            <button type="submit" class="btn btn-primary">Update Profile</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="output-section">
+        <h3>Response</h3>
+        <div id="output" class="response-ui">
+          <p class="response-placeholder">Perform an action to see the result here.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

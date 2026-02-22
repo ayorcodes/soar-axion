@@ -110,12 +110,30 @@ module.exports = class ApiHandler {
     async _exec({targetModule, fnName, cb, data}){
         let result = {};
         
-            try {
-                result = await targetModule[`${fnName}`](data);
-            } catch (err){
-                console.log(`error`, err);
-                result.error = `${fnName} failed to execute`;
+        try {
+            result = await targetModule[`${fnName}`](data);
+            
+            // Ensure result has proper structure
+            if (!result || typeof result !== 'object') {
+                result = { data: result };
             }
+            
+            // Handle error codes from managers
+            if (result.error && result.code) {
+                // Error with code is already formatted
+            } else if (result.error) {
+                // Add default error code if missing
+                result.code = 400;
+            }
+        } catch (err){
+            console.error(`Error executing ${fnName}:`, err);
+            result = {
+                error: process.env.ENV === 'production' 
+                    ? `${fnName} failed to execute` 
+                    : err.message || `${fnName} failed to execute`,
+                code: err.status || 500
+            };
+        }
     
         if(cb)cb(result);
         return result;
@@ -131,15 +149,29 @@ module.exports = class ApiHandler {
         let moduleMatrix  = this.methodMatrix[moduleName];
 
         /** validate module */
-        if(!moduleMatrix) return this.managers.responseDispatcher.dispatch(res, {ok: false, message: `module ${moduleName} not found`});
+        if(!moduleMatrix) {
+            return this.managers.responseDispatcher.dispatch(res, {
+                ok: false, 
+                code: 404,
+                message: `Module ${moduleName} not found`
+            });
+        }
         
         /** validate method */
         if(!moduleMatrix[method]){
-            return this.managers.responseDispatcher.dispatch(res, {ok: false, message: `unsupported method ${method} for ${moduleName}`});
+            return this.managers.responseDispatcher.dispatch(res, {
+                ok: false, 
+                code: 405,
+                message: `Unsupported method ${method.toUpperCase()} for ${moduleName}`
+            });
         }
 
         if(!moduleMatrix[method].includes(fnName)){
-            return this.managers.responseDispatcher.dispatch(res, {ok: false, message: `unable to find function ${fnName} with method ${method}`});
+            return this.managers.responseDispatcher.dispatch(res, {
+                ok: false, 
+                code: 404,
+                message: `Function ${fnName} not found for method ${method.toUpperCase()} in ${moduleName}`
+            });
         }
 
         // console.log(`${moduleName}.${fnName}`);
@@ -151,8 +183,10 @@ module.exports = class ApiHandler {
             /** executed after all middleware finished */
 
             let body = req.body || {};
+            let query = req.query || {};
             let result = await this._exec({targetModule: this.managers[moduleName], fnName, data: {
                 ...body, 
+                ...query,
                 ...results,
                 res,
             }});
@@ -161,13 +195,24 @@ module.exports = class ApiHandler {
             if(result.selfHandleResponse){
                 // do nothing if response handeled
             } else {
-                
+                // Handle errors with proper status codes
                 if(result.errors){
-                    return this.managers.responseDispatcher.dispatch(res, {ok: false, errors: result.errors});
+                    return this.managers.responseDispatcher.dispatch(res, {
+                        ok: false, 
+                        code: result.code || 400,
+                        errors: result.errors
+                    });
                 } else if(result.error){
-                    return this.managers.responseDispatcher.dispatch(res, {ok: false, message: result.error});
+                    return this.managers.responseDispatcher.dispatch(res, {
+                        ok: false, 
+                        code: result.code || 400,
+                        message: result.error
+                    });
                 } else {
-                    return this.managers.responseDispatcher.dispatch(res, {ok:true, data: result});
+                    return this.managers.responseDispatcher.dispatch(res, {
+                        ok: true, 
+                        data: result.data || result
+                    });
                 }
             }
         }});

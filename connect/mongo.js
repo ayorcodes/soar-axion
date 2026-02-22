@@ -3,10 +3,9 @@ mongoose.Promise    = global.Promise;
 
 module.exports = ({uri})=>{
   //database connection
-  mongoose.connect(uri, {
-    useNewUrlParser: true,
-    useUnifiedTopology: true,
-  });
+  // Note: useNewUrlParser and useUnifiedTopology are deprecated in Mongoose v6+
+  // They are now the default behavior and should not be specified
+  mongoose.connect(uri);
 
 
   // When successfully connected

@@ -1,12 +1,15 @@
 const http              = require('http');
 const express           = require('express');
 const cors              = require('cors');
+const swaggerUi         = require('swagger-ui-express');
+const swaggerSpec       = require('../../config/swagger');
 const app               = express();
 
 module.exports = class UserServer {
     constructor({config, managers}){
         this.config        = config;
         this.userApi       = managers.userApi;
+        this.managers      = managers;
     }
     
     /** for injecting middlewares */
@@ -16,15 +19,47 @@ module.exports = class UserServer {
 
     /** server configs */
     run(){
-        app.use(cors({origin: '*'}));
-        app.use(express.json());
-        app.use(express.urlencoded({ extended: true}));
+        // Security: Limit request size to prevent DoS
+        app.use(express.json({ limit: '10mb' }));
+        app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+        
+        // CORS configuration
+        app.use(cors({
+            origin: process.env.ALLOWED_ORIGINS ? process.env.ALLOWED_ORIGINS.split(',') : '*',
+            credentials: true,
+            methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+            allowedHeaders: ['Content-Type', 'Authorization', 'token']
+        }));
+        
         app.use('/static', express.static('public'));
 
-        /** an error handler */
+        // Swagger API Documentation
+        app.use('/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
+            customCss: '.swagger-ui .topbar { display: none }',
+            customSiteTitle: 'School Management System API Documentation',
+            customfavIcon: '/static/favicon.ico',
+            swaggerOptions: {
+                persistAuthorization: true,
+                displayRequestDuration: true,
+                filter: true,
+                tryItOutEnabled: true
+            }
+        }));
+
+        /** Global error handler */
         app.use((err, req, res, next) => {
-            console.error(err.stack)
-            res.status(500).send('Something broke!')
+            console.error('Error:', err.stack);
+            
+            // Don't leak error details in production
+            const message = process.env.ENV === 'production' 
+                ? 'An error occurred' 
+                : err.message;
+            
+            return this.managers.responseDispatcher.dispatch(res, {
+                ok: false,
+                code: err.status || 500,
+                message: message
+            });
         });
         
         /** a single middleware to handle all */

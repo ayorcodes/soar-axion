@@ -1,0 +1,322 @@
+paths:
+  /api/school/createSchool:
+    post:
+      tags:
+        - Schools
+      summary: Create a new school
+      description: Create a new school (Superadmin only)
+      operationId: createSchool
+      security:
+        - tokenHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+                - email
+              properties:
+                name:
+                  type: string
+                  description: School name
+                  minLength: 3
+                  maxLength: 300
+                  example: Springfield High School
+                email:
+                  type: string
+                  format: email
+                  example: info@springfield.edu
+                address:
+                  type: string
+                  minLength: 5
+                  maxLength: 500
+                  example: 123 Main St, Springfield
+                phone:
+                  type: string
+                  minLength: 10
+                  maxLength: 20
+                  example: +1234567890
+                establishedDate:
+                  type: string
+                  description: Date in ISO format (YYYY-MM-DD)
+                  example: '1990-01-01'
+      responses:
+        '200':
+          description: School created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/School'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    example: true
+                  data:
+                    type: array
+                    description: Array of validation error objects
+                    items:
+                      type: object
+                      properties:
+                        label:
+                          type: string
+                          description: Field label/name
+                          example: name
+                        path:
+                          type: string
+                          description: Field path in request
+                          example: name
+                        message:
+                          type: string
+                          description: Validation error message
+                          example: name is required
+                        log:
+                          type: string
+                          description: Error type code
+                          example: _required
+                        errors:
+                          type: array
+                          description: Nested errors (usually empty)
+                          items: {}
+                  errors:
+                    type: array
+                    description: General errors array
+                    items: {}
+                  message:
+                    type: string
+                    description: General message
+                    example: ''
+              examples:
+                validationErrors:
+                  summary: Validation errors example
+                  value:
+                    ok: true
+                    data:
+                      - label: name
+                        path: name
+                        message: name is required
+                        log: _required
+                        errors: []
+                      - label: establishedDate
+                        path: establishedDate
+                        message: establishedDate invalid type
+                        log: _type
+                        errors: []
+                    errors: []
+                    message: ''
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /api/school/getSchool:
+    get:
+      tags:
+        - Schools
+      summary: Get school by ID
+      description: Retrieve school information by school ID
+      operationId: getSchool
+      security:
+        - tokenHeader: []
+      parameters:
+        - name: schoolId
+          in: query
+          required: true
+          schema:
+            type: string
+          example: school123
+      responses:
+        '200':
+          description: School retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/School'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/school/listSchools:
+    get:
+      tags:
+        - Schools
+      summary: List all schools
+      description: Get paginated list of all schools (Superadmin only)
+      operationId: listSchools
+      security:
+        - tokenHeader: []
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+            maximum: 100
+          example: 10
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+          example: 0
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [active, inactive, suspended]
+          example: active
+      responses:
+        '200':
+          description: Schools retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      schools:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/School'
+                      total:
+                        type: integer
+                        example: 25
+                      limit:
+                        type: integer
+                        example: 10
+                      offset:
+                        type: integer
+                        example: 0
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /api/school/updateSchool:
+    post:
+      tags:
+        - Schools
+      summary: Update school information
+      description: Update school details (Superadmin or School Admin for own school)
+      operationId: updateSchool
+      security:
+        - tokenHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - schoolId
+              properties:
+                schoolId:
+                  type: string
+                  example: school123
+                name:
+                  type: string
+                  example: Updated School Name
+                email:
+                  type: string
+                  format: email
+                phone:
+                  type: string
+                address:
+                  type: string
+                status:
+                  type: string
+                  enum: [active, inactive, suspended]
+      responses:
+        '200':
+          description: School updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/School'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /api/school/deleteSchool:
+    post:
+      tags:
+        - Schools
+      summary: Delete a school
+      description: Delete a school (Superadmin only)
+      operationId: deleteSchool
+      security:
+        - tokenHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - schoolId
+              properties:
+                schoolId:
+                  type: string
+                  example: school123
+      responses:
+        '200':
+          description: School deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                        example: School deleted successfully
+                      id:
+                        type: string
+                        example: school123
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'

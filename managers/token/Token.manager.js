@@ -25,20 +25,32 @@ module.exports = class TokenManager {
      * long token contains immutable data and long lived
      * master key must exists on any device to create short tokens
      */
-    genLongToken({userId, userKey}){
+    genLongToken({userId, userKey, role, schoolId}){
+        const payload = { 
+            userKey, 
+            userId,
+        };
+        
+        // Add role and schoolId if provided
+        if (role) payload.role = role;
+        if (schoolId !== undefined) payload.schoolId = schoolId;
+        
         return jwt.sign(
-            { 
-                userKey, 
-                userId,
-            }, 
+            payload, 
             this.config.dotEnv.LONG_TOKEN_SECRET, 
             {expiresIn: this.longTokenExpiresIn
         })
     }
 
-    genShortToken({userId, userKey, sessionId, deviceId}){
+    genShortToken({userId, userKey, sessionId, deviceId, role, schoolId}){
+        const payload = { userKey, userId, sessionId, deviceId };
+        
+        // Add role and schoolId if provided
+        if (role) payload.role = role;
+        if (schoolId !== undefined) payload.schoolId = schoolId;
+        
         return jwt.sign(
-            { userKey, userId, sessionId, deviceId}, 
+            payload, 
             this.config.dotEnv.SHORT_TOKEN_SECRET, 
             {expiresIn: this.shortTokenExpiresIn
         })

@@ -4,6 +4,10 @@ const ManagersLoader        = require('./loaders/ManagersLoader.js');
 const Aeon                  = require('aeon-machine');
 
 process.on('uncaughtException', err => {
+    // Suppress IPC channel closed errors from ion-streamer (harmless during shutdown)
+    if (err.code === 'ERR_IPC_CHANNEL_CLOSED') {
+        return;
+    }
     console.log(`Uncaught Exception:`)
     console.log(err, err.stack);
 
@@ -11,9 +15,27 @@ process.on('uncaughtException', err => {
 })
 
 process.on('unhandledRejection', (reason, promise) => {
+    // Suppress IPC channel closed errors from ion-streamer (harmless during shutdown)
+    if (reason && reason.code === 'ERR_IPC_CHANNEL_CLOSED') {
+        return;
+    }
     console.log('Unhandled rejection at ', promise, `reason:`, reason);
     process.exit(1)
 })
+
+// Handle IPC channel errors gracefully (from ion-streamer/ion-cortex)
+process.on('error', (err) => {
+    if (err.code === 'ERR_IPC_CHANNEL_CLOSED') {
+        // Suppress IPC channel closed errors - these are harmless during shutdown
+        return;
+    }
+    console.error('Process error:', err);
+})
+
+// MongoDB connection
+const mongoDB = config.dotEnv.MONGO_URI ? require('./connect/mongo')({
+    uri: config.dotEnv.MONGO_URI
+}) : null;
 
 const cache      = require('./cache/cache.dbh')({
     prefix: config.dotEnv.CACHE_PREFIX ,

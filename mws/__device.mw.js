@@ -1,4 +1,4 @@
-const useragent         = require('useragent');
+const { UAParser } = require('ua-parser-js');
 const requestIp         = require('request-ip');
 
 module.exports = ({ meta, config, managers }) =>{
@@ -6,7 +6,14 @@ module.exports = ({ meta, config, managers }) =>{
         let ip = 'N/A';
         let agent = 'N/A';
         ip = requestIp.getClientIp(req) || ip;
-        agent = useragent.lookup(req.headers['user-agent']) || agent;
+        
+        // Parse user-agent with ua-parser-js (safer alternative to useragent)
+        const uaString = req.headers['user-agent'] || '';
+        const parser = new UAParser(uaString);
+        const uaResult = parser.getResult();
+        // Format similar to useragent.lookup() output
+        agent = uaResult.ua || uaString || 'N/A';
+        
         const device = {
             ip, agent
         }
